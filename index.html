@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#ffc1dc,#ffe4ec);
+  overflow:hidden;
+}
+
+/* CARD */
+.card{
+  width:90%;
+  max-width:340px;
+  height:auto;
+  min-height:260px;
+  background:#fff;
+  border-radius:22px;
+  padding:20px;
+  text-align:center;
+  position:relative;
+  box-shadow:0 25px 50px rgba(0,0,0,.2);
+}
+
+.emoji{
+  font-size:60px;
+  animation:bounce 1.5s infinite;
+}
+
+@keyframes bounce{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-12px)}
+}
+
+h2{margin:12px 0 25px}
+
+.zone{
+  position:relative;
+  width:100%;
+  height:120px;
+}
+
+button{
+  position:absolute;
+  border:none;
+  padding:12px 26px;
+  font-size:16px;
+  border-radius:30px;
+  cursor:pointer;
+  transition:.2s ease;
+}
+
+#yes{
+  background:#ff4d6d;
+  color:#fff;
+  left:50%;
+  bottom:10px;
+  transform:translateX(-50%);
+}
+
+#no{
+  background:#eee;
+  color:#333;
+  left:40%;
+  top:15px;
+}
+
+/* CELEBRATION */
+.celebration{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle at bottom,#1b2735,#090a0f);
+  overflow:hidden;
+}
+
+.moon{
+  width:220px;
+  height:220px;
+  background:#f5f3ce;
+  border-radius:50%;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 70px #fff;
+}
+
+/* Sweet Banner */
+.banner{
+  position:absolute;
+  top:20%;
+  left:50%;
+  transform:translateX(-50%);
+  color:#fff;
+  font-size:28px;
+  font-weight:bold;
+  text-align:center;
+  background:rgba(255,77,109,0.8);
+  padding:12px 24px;
+  border-radius:30px;
+  box-shadow:0 0 15px rgba(255,77,109,0.6);
+  animation:fadeIn 2s ease forwards;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateX(-50%) translateY(-20px);}
+  to{opacity:1;transform:translateX(-50%) translateY(0);}
+}
+
+.star{
+  position:absolute;
+  width:2px;
+  height:2px;
+  background:white;
+  animation:twinkle 2s infinite;
+}
+
+@keyframes twinkle{
+  0%,100%{opacity:.2}
+  50%{opacity:1}
+}
+
+.heart{
+  position:absolute;
+  color:#ff6b81;
+  font-size:18px;
+  animation:fall 4s linear infinite;
+}
+
+@keyframes fall{
+  0%{transform:translateY(-10px);opacity:1}
+  100%{transform:translateY(100vh);opacity:0}
+}
+
+canvas{
+  position:absolute;
+  bottom:0;
+  left:0;
+}
+
+/* 📱 Responsive Tweaks */
+@media (max-width: 600px) {
+  h2 { font-size: 18px; }
+  .emoji { font-size: 48px; }
+  button { font-size: 14px; padding: 10px 20px; }
+  .banner { font-size: 20px; padding: 8px 16px; }
+  .moon { width:160px; height:160px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ASK PAGE -->
+<div class="card" id="ask">
+  <div class="emoji">🐥💘</div>
+  <h2>Will you be my Valentine?</h2>
+
+  <div class="zone" id="zone">
+    <button id="yes" aria-label="Say Yes">Yes</button>
+    <button id="no" aria-label="Say No">No</button>
+  </div>
+</div>
+
+<!-- CELEBRATION PAGE -->
+<div class="celebration" id="celebrate">
+  <div class="moon"></div>
+  <div class="banner">You make my world shine 💖</div>
+  <canvas id="fireworks"></canvas>
+</div>
+
+<!-- AUDIO -->
+<audio id="clickSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_82dba0fbe7.mp3"></audio>
+<audio id="celebrateSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_3c2f7fa38b.mp3"></audio>
+
+<script>
+/* NO BUTTON */
+const noBtn=document.getElementById("no");
+const zone=document.getElementById("zone");
+
+// Only run away on desktop (not mobile)
+if(!("ontouchstart" in window)){
+  noBtn.addEventListener("mouseenter",()=>{
+    const x=Math.random()*(zone.clientWidth-noBtn.clientWidth);
+    const y=Math.random()*(zone.clientHeight-noBtn.clientHeight);
+    const r=Math.random()*360;
+    noBtn.style.left=x+"px";
+    noBtn.style.top=y+"px";
+    noBtn.style.transform=`rotate(${r}deg) scale(.85)`;
+  });
+}
+
+/* YES BUTTON */
+document.getElementById("yes").onclick=()=>{
+  clickSound.play();
+  localStorage.setItem("celebrate","true");
+  setTimeout(()=>location.reload(),400);
+};
+
+/* LOAD CELEBRATION */
+if(localStorage.getItem("celebrate")==="true"){
+  ask.style.display="none";
+  celebrate.style.display="block";
+  celebrateSound.play();
+  stars();
+  hearts();
+  fireworks();
+
+  // Reset flag so next refresh goes back to ask page
+  localStorage.removeItem("celebrate");
+}
+
+/* STARS */
+function stars(){
+  for(let i=0;i<180;i++){
+    const s=document.createElement("div");
+    s.className="star";
+    s.style.left=Math.random()*innerWidth+"px";
+    s.style.top=Math.random()*innerHeight+"px";
+    s.style.animationDelay=Math.random()*2+"s";
+    celebrate.appendChild(s);
+  }
+}
+
+/* HEART CONFETTI */
+function hearts(){
+  const colors=["❤","💖","💜","💙","💚"];
+  setInterval(()=>{
+    const h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML=colors[Math.floor(Math.random()*colors.length)];
+    h.style.left=Math.random()*innerWidth+"px";
+    h.style.fontSize=14+Math.random()*16+"px";
+    celebrate.appendChild(h);
+    setTimeout(()=>h.remove(),4000);
+  },300);
+}
+
+/* FIREWORKS */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+// Resize canvas dynamically
+window.addEventListener("resize",()=>{
+  canvas.width=innerWidth;
+  canvas.height=innerHeight;
+});
+
+function fireworks(){
+  setInterval(()=>{
+    const x=Math.random()*canvas.width;
+    const y=canvas.height;
+    burst(x,y);
+  },800);
+}
+
+function burst(x,y){
+  const particles=[];
+  for(let i=0;i<40;i++){
+    particles.push({
+      x:x,
+      y:y,
+      angle:Math.random()*2*Math.PI,
+      speed:2+Math.random()*4,
+      color:`hsl(${Math.random()*360},100%,60%)`,
+      life:60
+    });
+  }
+
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      if(p.life>0){
+        const vx=Math.cos(p.angle)*p.speed;
+        const vy=Math.sin(p.angle)*p.speed;
+        p.x+=vx;
+        p.y+=vy;
+        p.life--;
+        ctx.fillStyle=p.color;
+        ctx.fillRect(p.x,p.y,3,3);
+      }
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+</script>
+
+</body>
+</html>
